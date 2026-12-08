@@ -16,7 +16,7 @@ This Product Requirements Document (PRD) defines **what** Luna Space must do and
 - **Release tags:** <span class="tag r1">R1</span> = MVP, <span class="tag r2">R2</span>, <span class="tag r3">R3</span>, <span class="tag r4">R4</span>. A feature tagged R1 is required for the first usable release.
 - **Priority tags (MoSCoW within a release):** <span class="tag must">Must</span> <span class="tag should">Should</span> <span class="tag could">Could</span>.
 - **Requirement identifiers:** `FR-<MODULE>-<nn>` for functional requirements, `NFR-<AREA>-<nn>` for non-functional requirements, `US-<nn>` for user stories, `AC-<nn>` for acceptance criteria. The same identifiers are referenced from documents 02–06.
-- **Module codes:** PLAT (platform), DASH, OPP, PRJ, GUEST (project guest access), MEET (project meetings), CAL, ACAD, PROD, CHAT, VAULT, AUTO, TRIP, PORT, CONT.
+- **Module codes:** PLAT (platform), EXP (Explore, ADR 0025), DASH, OPP, PRJ, GUEST (project guest access), MEET (project meetings), CAL, ACAD, PROD, CHAT, VAULT, AUTO, TRIP, PORT, CONT.
 - **"Member"** means one of the (at most) two people in a workspace. **"Partner"** means the other member, from the point of view of the current user.
 - **"Guest"** (project guest) means a signed-in person who has been invited into **one specific Project Room** with a guest role (Viewer, Collaborator or Project Admin). A guest is never a workspace member and never counts toward the two-member limit.
 - **"Meeting participant"** means a member or an authorized guest of a Project Room who is listed on a meeting scheduled in that room.
@@ -105,7 +105,7 @@ The following are explicitly **out of scope** for all four planned releases unle
 - More than two **permanent workspace members**, workspace-level guest access (guests are limited to individual Project Rooms, §7.13), public unauthenticated sharing links, or organisations.
 - Recreating, embedding or recording Google Meet inside Luna Space. Meetings are joined through Google's own Meet service using its link.
 - Multiple workspaces per user (a user belongs to at most one workspace at a time).
-- A public opportunity marketplace, scraping of whole websites, or crawling sites the user did not paste.
+- Scraping of whole websites, or crawling sites the user did not paste. (A public opportunity marketplace was a non-goal until [ADR 0025](../adr/0025-public-hackathons-and-teams.md); a reviewed public list of team events is now in scope, §7.15. Internships and scholarships are still not listed publicly.)
 - Automated submission of applications or registrations on third-party sites.
 - Native Android (Play Store) or Windows (Microsoft Store) applications. The product is a PWA.
 - iOS-specific support (it should work in Safari where web standards allow, but iOS is not tested).
@@ -210,7 +210,7 @@ Requirements are grouped by module. Each requirement is testable; acceptance cri
 | ID | Requirement | Rel. | Pri. |
 |---|---|---|---|
 | FR-PLAT-01 | Users can sign up and sign in with email + password and with an email magic link. Email ownership must be confirmed before workspace access. | <span class="tag r1">R1</span> | <span class="tag must">Must</span> |
-| FR-PLAT-02 | A signed-in user without a workspace can create one (name required, 1–60 characters). The creator becomes member 1. | <span class="tag r1">R1</span> | <span class="tag must">Must</span> |
+| FR-PLAT-02 | A signed-in user without a workspace can create one (name required, 1–60 characters). The creator becomes member 1. Since [ADR 0025](../adr/0025-public-hackathons-and-teams.md), sign-up does not create a workspace: new people land on Explore (FR-EXP-01) and create a private space or a team only when they choose to. | <span class="tag r1">R1</span> | <span class="tag must">Must</span> |
 | FR-PLAT-03 | A member can create an invitation link valid for 7 days and single use. Only one active invitation may exist per workspace. The link can be revoked. | <span class="tag r1">R1</span> | <span class="tag must">Must</span> |
 | FR-PLAT-04 | Accepting an invitation adds the user as member 2. The database must reject any third member, even if the API is called directly. | <span class="tag r1">R1</span> | <span class="tag must">Must</span> |
 | FR-PLAT-05 | Each user has a profile: display name, avatar, time zone (default Asia/Kolkata), availability status and notification preferences. | <span class="tag r1">R1</span> | <span class="tag must">Must</span> |
@@ -445,6 +445,24 @@ A **Meetings** tab inside each Project Room. Luna Space schedules and documents 
 | FR-MEET-11 | **Google integration (optional):** a workspace member can connect their own Google account (Google OAuth, explicit consent, minimal scopes) in Settings → Integrations, and then choose **"Create Google Meet link"** when scheduling. Rescheduling or cancelling updates the Google side when the link was created this way. | <span class="tag r3">R3</span> | <span class="tag should">Should</span> |
 | FR-MEET-12 | Disconnecting Google revokes the token and deletes it; existing meetings keep their links. If the integration is not configured, fails or the token has expired, the scheduler falls back to the manual link with an explanation. No other Luna Space feature depends on Google credentials. | <span class="tag r3">R3</span> | <span class="tag must">Must</span> |
 | FR-MEET-13 | Guests can never trigger Google API calls; only a member's own connected account creates links. | <span class="tag r3">R3</span> | <span class="tag must">Must</span> |
+
+### 7.15 Explore: public hackathons and teams (EXP)
+
+> **Decision:** Added by [ADR 0025](../adr/0025-public-hackathons-and-teams.md) (accepted 8 Dec 2026). Listings and the public team finder belong to everyone, so `listings` has no `workspace_id`; everything inside a team stays private to its members.
+
+| ID | Requirement | Rel. | Pri. |
+|---|---|---|---|
+| FR-EXP-01 | A signed-in person with no workspace lands on **Explore**: published listings of hackathons, coding competitions and innovation challenges that have not ended, with filters for mode, deadline, prize and tags. Signed-out visitors cannot browse Explore. | <span class="tag r2">R2</span> | <span class="tag must">Must</span> |
+| FR-EXP-02 | Each listing has a page with its public facts (organizer, official link, mode, location, eligibility, team size, fees, prizes, tracks, dates) and its teams and team-finder posts. | <span class="tag r2">R2</span> | <span class="tag must">Must</span> |
+| FR-EXP-03 | Any signed-in person can submit a listing by pasting a link; extraction fills in the details and the listing stays **pending** until a platform admin approves or rejects it. A link that is already listed points to the existing listing. Submissions are rate-limited. | <span class="tag r2">R2</span> | <span class="tag must">Must</span> |
+| FR-EXP-04 | Platform admins (kept in a table the API cannot reach, added by hand in SQL) review pending listings at `/admin/listings` and can edit or close any listing. A listing closes by itself after its last deadline. | <span class="tag r2">R2</span> | <span class="tag must">Must</span> |
+| FR-EXP-05 | **Start a team** on a listing creates a workspace owned by the person, capped at the listing's maximum team size, with the listing copied into its opportunities (status Planning). A person can be in at most one team per listing. | <span class="tag r2">R2</span> | <span class="tag must">Must</span> |
+| FR-EXP-06 | **Ask to join** sends a join request with a short message; any member of that team can accept or decline. Accepting obeys the same seat cap as invite links. The person is notified either way. | <span class="tag r2">R2</span> | <span class="tag must">Must</span> |
+| FR-EXP-07 | People who are not members of a team see only its name, member count, open spots, wanted skills and its owner's public card; never its tasks, chat, files or notes. | <span class="tag r2">R2</span> | <span class="tag must">Must</span> |
+| FR-EXP-08 | Public team finder per listing: "Looking for a team" and "We need N people" posts with up to 12 skills and a note of up to 280 characters; only the author can edit or close a post. | <span class="tag r2">R2</span> | <span class="tag must">Must</span> |
+| FR-EXP-09 | A public profile card (display name, avatar, bio, skills, links; never email or time zone) is visible to strangers only for people taking part in public: an open post, a team they own on a listing, or a pending join request to the viewer's team. | <span class="tag r2">R2</span> | <span class="tag must">Must</span> |
+| FR-EXP-10 | A person can save a listing without a team and receives deadline reminders for it as personal notifications. | <span class="tag r2">R2</span> | <span class="tag should">Should</span> |
+| FR-EXP-11 | A team's Hackathon Radar shows open published listings next to the team's own hackathons. | <span class="tag r2">R2</span> | <span class="tag should">Should</span> |
 
 ## 8. Non-functional requirements
 

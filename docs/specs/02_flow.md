@@ -54,6 +54,7 @@ flowchart LR
   ROOT --> ONB[Onboarding<br/>/onboarding]
   ROOT --> INV[Invitation<br/>/invite/:token]
   ROOT --> HOME[Home<br/>/]
+  ROOT --> EXP[Explore<br/>/explore]
   ROOT --> OPP[Opportunities]
   ROOT --> PRJ[Projects]
   ROOT --> TSK[My tasks<br/>/tasks]
@@ -81,6 +82,9 @@ flowchart LR
   VAULT --> V1[All /vault]
   VAULT --> V2[Folder /vault/f/:id]
   VAULT --> V3[Note /vault/n/:id]
+  EXP --> E1[Listing /explore/:listingId]
+  EXP --> E2[Submit /explore/submit]
+  EXP --> E3[Admin review /admin/listings]
   UTIL --> U1[Search /search]
   UTIL --> U2[Notifications /notifications]
   UTIL --> U3[Recycle bin /trash]
@@ -93,7 +97,12 @@ flowchart LR
 | Route | Screen | Rel. | Notes |
 |---|---|---|---|
 | `/auth/sign-in`, `/auth/sign-up`, `/auth/reset`, `/auth/callback` | Authentication | <span class="tag r1">R1</span> | Public routes |
-| `/onboarding` | Create workspace, profile basics | <span class="tag r1">R1</span> | Only when the user has no workspace |
+| `/onboarding` | Profile basics (name, time zone) | <span class="tag r1">R1</span> | Only until the profile is complete; no longer creates a workspace (ADR 0025) |
+| `/explore` | Explore: published listings with filters | <span class="tag r2">R2</span> | Landing for signed-in people with no workspace; signed-in only (ADR 0025) |
+| `/explore/:listingId` | Listing page: facts, Save, Start a team, teams, team finder | <span class="tag r2">R2</span> | |
+| `/explore/submit` | Submit a listing by link (extraction, then pending review) | <span class="tag r2">R2</span> | |
+| `/admin/listings` | Review queue for platform admins | <span class="tag r2">R2</span> | Hidden from everyone else; the database is the real check |
+| `/spaces/new` | Create a private space for a group of friends | <span class="tag r2">R2</span> | Former onboarding step 2 |
 | `/invite/:token` | Accept invitation | <span class="tag r1">R1</span> | Works signed-out (prompts sign-up) |
 | `/join#<token>` | Accept a **Project Room** guest invitation (token in the URL fragment, never sent to servers) | <span class="tag r1">R1</span> | Works signed-out (prompts sign-up, then resumes) |
 | `/guest` | Guest home: list of rooms the signed-in person is a guest in | <span class="tag r1">R1</span> | Shown instead of the dashboard to accounts with no workspace but with guest rooms |
@@ -164,16 +173,23 @@ flowchart TD
   VE --> W{Member of a workspace?}
   SI --> W
   W -- No, arrived via invite link --> ACC[Accept invitation screen]
-  W -- No, no invite --> ON1[Onboarding 1/3<br/>Name + time zone]
-  ON1 --> ON2[Onboarding 2/3<br/>Create workspace]
-  ON2 --> ON3[Onboarding 3/3<br/>Invite partner: copy link]
-  ON3 --> T[Guided empty dashboard<br/>with 3 starter actions]
+  W -- No, no invite --> ON1[Profile basics<br/>Name + time zone]
+  ON1 --> EX[Explore /explore]
+  EX --> EX1[Save a hackathon]
+  EX --> EX2[Start a team]
+  EX --> EX3[Ask to join a team]
+  EX --> EX4[New private space]
+  EX2 --> T[Team dashboard with the hackathon<br/>already in Opportunities]
+  EX3 -- accepted --> D
+  EX4 --> ON3[Invite people: copy link] --> T
   ACC --> P[Profile basics] --> T
   W -- Yes --> D[Dashboard]
   T --> X1[Add first opportunity]
   T --> X2[Install app + enable notifications]
   T --> X3[Create first project]
 ```
+
+> **Decision:** Changed by [ADR 0025](../adr/0025-public-hackathons-and-teams.md): signing up makes you a plain user who lands on Explore; nobody owns a workspace until they start a team or a private space.
 
 **Starter checklist (shown until done or dismissed):** add an opportunity, invite your partner, install the app, enable notifications, create a project. The checklist is per member and private.
 

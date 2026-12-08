@@ -792,6 +792,20 @@ The backlog below covers **R1 in full**, broken into small tasks. Later releases
 | 101 | Usage panel | S | P8 |
 | 102 | Release 1 checklist and `v1.0.0` | S | P8 |
 
+### 18.7 Explore and teams ([ADR 0025](../adr/0025-public-hackathons-and-teams.md))
+
+One pull request each; steps 2 and 3 can run side by side.
+
+| # | Issue | Size | Depends on |
+|---|---|---|---|
+| 103 | Specs: PRD §4.2, FR-PLAT-02, FR-EXP-01…11; Flow routes and first-time journey; Schema §30 | S | — |
+| 104 | Migration `…028_listings` + RLS + pgTAP; types | M | 103 |
+| 105 | Sign-up as a plain user: onboarding without a workspace, route split, user shell, `/explore` placeholder, New private space | M | 103 |
+| 106 | Explore list and listing page, Save, Radar reads listings | M | 104, 105 |
+| 107 | Submit by link, `/admin/listings` review, maintenance closes ended listings | M | 106 |
+| 108 | Migration `…029_teams`; Start a team, Ask to join, accept/decline | L | 106 |
+| 109 | Migration `…030_listing_posts`; public team finder and profile cards | M | 108 |
+
 ## Glossary
 
 | Term | Meaning |
