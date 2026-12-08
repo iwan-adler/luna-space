@@ -1,8 +1,8 @@
 # ADR 0025 — Public hackathons, plain-user sign-up and teams you join
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-08)
 - **Date:** 2026-12-07
-- **Supersedes, once accepted:** the PRD non-goal "a public opportunity marketplace" (§4.2) and
+- **Supersedes:** the PRD non-goal "a public opportunity marketplace" (§4.2) and
   FR-PLAT-02 as the first step after sign-up; ADR 0018's assumption that every signed-in person
   works inside a workspace.
 
@@ -157,11 +157,12 @@ Rough effort: 3–4 weeks for two people, with steps 2 and 3 able to run side by
 - Existing private workspaces and their data are unchanged. Existing private opportunities stay
   private unless someone chooses "Share to Explore".
 
-## Open questions
+## Answers to the open questions (2026-12-08)
 
-1. Who are the first platform admins?
-2. Should signed-out visitors be able to browse Explore (good for search engines), or only
-   signed-in users at first? This ADR assumes signed-in only.
-3. Beyond hackathons, coding competitions and innovation challenges, should internships and
-   scholarships be listed too? This ADR starts with team events only.
-4. Should the team owner alone accept join requests, or any member? This ADR says any member.
+1. **First platform admins:** the two founders' accounts, added by hand in SQL after
+   `…028_listings.sql` is applied (no user ids in migrations or the repository).
+2. **Signed-out browsing:** no. Explore is for signed-in people only at first; anonymous browsing
+   for search engines can come later in its own ADR.
+3. **What is listed:** team events only (hackathons, coding competitions, innovation
+   challenges). Internships and scholarships stay private opportunities for now.
+4. **Who accepts join requests:** any member of the team.
