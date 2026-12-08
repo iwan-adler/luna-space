@@ -1827,6 +1827,16 @@ Downloads always use signed URLs (`createSignedUrl`, ≤ 3600 s). No bucket is p
 
 **Rules:** migrations are append-only; destructive changes use expand → migrate data → contract across two releases; each migration ships with its pgTAP tests; seed data lives only in `seed.sql` (never in production migrations), except built-in templates.
 
+**Explore and teams ([ADR 0025](../adr/0025-public-hackathons-and-teams.md)):** these follow the repository's real migration numbering, not the plan numbers above.
+
+| Migration | Contents | Rel. |
+|---|---|---|
+| `…028_listings` | `listings` (no `workspace_id`, RLS enabled), `listing_dates`, `listing_saves`, `private.platform_admins`, `private.is_platform_admin()`, `submit_listing`, `review_listing` | <span class="tag r2">R2</span> |
+| `…029_teams` | `workspaces.listing_id`, `opportunities.listing_id`, `team_join_requests`, `create_team`, `respond_join_request`, `listing_teams`; `notifications.workspace_id` nullable for personal notifications | <span class="tag r2">R2</span> |
+| `…030_listing_posts` | `listing_posts`, `public_profile_card` | <span class="tag r2">R2</span> |
+
+Access rules for these tables are in the ADR's "Access rules in plain language" table; each migration ships with pgTAP tests for a submitter, another user, an admin, a team member, a non-member and anon.
+
 ### 30.1 Data ownership when a member leaves (R3, `leave_workspace`)
 
 1. Create an export job for the leaving member (personal scope) and wait for completion.
